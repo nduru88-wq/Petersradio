@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retro Radio - 10 kanaler</title>
+
+<style>
+/* SIDE */
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,sans-serif;
+  background:#1a120b;
+  color:#f5efe6;
+  overflow:hidden;
+}
+
+/* WRAPPER – perfekt centrering */
+.radio-wrap{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100vw;
+  height:100vh;
+}
+
+/* =========================================================
+   RESPONSIVE SCALE til M10 (portræt/landskab)
+========================================================= */
+:root{
+  --radio-scale: 0.9;
+}
+
+/* RADIO KABINET */
+.radio{
+  position: relative;
+  width:min(1200px,97vw);
+  padding:46px;
+  border-radius:40px;
+  background:linear-gradient(180deg,#4b2e1a,#2f1a0e);
+  border:6px solid #2a160a;
+  box-shadow:
+    inset 0 0 0 3px #8b5a2b,
+    0 40px 80px rgba(0,0,0,.7);
+
+  transform:scale(var(--radio-scale));
+  transform-origin:center center;
+}
+
+/* FØDDER */
+.radio::after, .radio::before{
+  content:'';
+  position:absolute;
+  bottom:-18px;
+  width:36px;
+  height:18px;
+  border-radius:50%;
+  background:#3b2413;
+}
+.radio::before{ left:40px; }
+.radio::after{ right:40px; }
+
+/* DISPLAY – FAST HØJDE, SÅ DET IKKE HOPPER */
+.display{
+  background:#020800;
+  border-radius:22px;
+  padding:26px;
+  font-size:46px;
+  line-height:1;
+  height:calc(46px + 26px*2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  text-align:center;
+  margin-bottom:28px;
+  border:3px solid #8b5a2b;
+  font-family:'Courier New', monospace;
+  letter-spacing:2px;
+
+  transition:color .35s ease, text-shadow .35s ease, filter .35s ease;
+}
+
+/* TÆNDT – BLÅ LED */
+.display.on{
+  color:var(--led,#00ccff);
+  text-shadow:
+    0 0 10px var(--led,#00ccff),
+    0 0 20px var(--led,#00ccff),
+    0 0 32px rgba(0,204,255,.55);
+  animation:ledPulse 2.6s ease-in-out infinite;
+}
+
+/* SLUKKET/STOPPET/TRYK IGEN – GRÅ/HVID */
+.display.off{
+  color:#707070;
+  text-shadow:0 0 6px rgba(255,255,255,.15);
+  filter:brightness(.95);
+}
+
+/* POWER OFF */
+.display.poweroff{
+  color:#d8d8d8;
+  text-shadow:
+    0 0 8px rgba(255,255,255,.20),
+    0 0 2px rgba(255,255,255,.15);
+  filter:brightness(1.03);
+}
+
+@keyframes ledPulse{
+  0%,100%{ filter:brightness(1.05); }
+  50%{ filter:brightness(1.25); }
+}
+
+/* =========================================================
+   KANALKANPPER – 10 stk
+   LANDSKAB: 2 rækker á 5
+========================================================= */
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(5, 1fr);
+  gap:16px;
+}
+
+button.chan{
+  font-size:30px;
+  padding:20px 0;
+  border-radius:18px;
+  border:3px solid #8b5a2b;
+  background:linear-gradient(180deg,#c77c3c,#8b5a2b);
+  color:#f5efe6;
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.chan.active{
+  background:linear-gradient(180deg,#ffd966,#b38f1d);
+  color:#120a05;
+}
+
+/* MIDTE */
+.center-row{
+  margin-top:34px;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  gap:28px;
+  align-items:center;
+}
+
+/* HØJTTALER */
+.speaker{
+  height:110px;
+  border-radius:20px;
+  background:
+    radial-gradient(circle at 2px 2px,#00000055 20%,transparent 21%) 0 0/10px 10px,
+    linear-gradient(180deg,#5a3a1e,#3b2413);
+  border:3px solid #8b5a2b;
+}
+
+/* SLUK / TÆND */
+.mute{
+  font-size:48px;
+  width:240px;
+  height:140px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  border:none;
+  border-radius:30px;
+  color:#fff;
+  cursor:pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,.4);
+}
+
+.mute.offstate{
+  background:linear-gradient(180deg,#ff4c4c,#b31f1f);
+}
+
+.mute.onstate{
+  background:linear-gradient(180deg,#39d98a,#0e8a4f);
+}
+
+/* VOLUME */
+.volume{
+  margin-top:38px;
+}
+
+.volume-header{
+  display:flex;
+  justify-content:space-between;
+  font-size:34px;
+  margin-bottom:18px;
+}
+
+input[type=range]{
+  width:100%;
+  height:40px;
+  -webkit-appearance:none;
+  background:#3b2413;
+  border-radius:20px;
+  border:3px solid #8b5a2b;
+}
+
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:136px;
+  height:136px;
+  border-radius:50%;
+  background:linear-gradient(180deg,#ffd966,#b38f1d);
+  border:4px solid #2a160a;
+}
+
+audio{display:none;}
+
+/* =========================================================
+   PORTRÆT: 2 kolonner (store, nemme knapper)
+========================================================= */
+@media (orientation: portrait){
+  :root{ --radio-scale: 0.78; }
+
+  .radio{ padding:40px; border-radius:38px; }
+
+  .buttons{
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+  }
+
+  button.chan{
+    font-size:34px;
+    padding:24px 0;
+    border-radius:18px;
+  }
+
+  .display{
+    font-size:44px;
+    height:calc(44px + 26px*2);
+  }
+
+  .mute{
+    width:240px;
+    height:140px;
+    font-size:46px;
+  }
+
+  .speaker{ height:100px; }
+
+  input[type=range]::-webkit-slider-thumb{
+    width:128px;
+    height:128px;
+  }
+}
+
+/* LANDSKAB */
+@media (orientation: landscape){
+  :root{ --radio-scale: 0.92; }
+}
+
+/* Sikkerhedsnet hvis skærmen er lav */
+@media (max-height: 720px){
+  :root{ --radio-scale: 0.80; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="radio-wrap" id="app">
+  <div class="radio">
+
+    <div class="display off" id="display">KLAR</div>
+
+    <div class="buttons" id="buttons"></div>
+
+    <div class="center-row">
+      <div class="speaker"></div>
+      <button class="mute offstate" id="btnMute">SLUK</button>
+      <div class="speaker"></div>
+    </div>
+
+    <div class="volume">
+      <div class="volume-header">
+        <span>Lydstyrke</span>
+        <span id="volText">60</span>
+      </div>
+      <input id="vol" type="range" min="0" max="100" value="60">
+    </div>
+
+    <audio id="audio" preload="none"></audio>
+  </div>
+</div>
+
+<script>
+/* ========= FULD SKÆRM ========= */
+let isFullScreen = false;
+
+function goFullScreen(){
+  if(isFullScreen) return;
+  const el = document.documentElement;
+  if(el.requestFullscreen){
+    el.requestFullscreen();
+  }else if(el.webkitRequestFullscreen){
+    el.webkitRequestFullscreen();
+  }
+  isFullScreen = true;
+}
+
+document.addEventListener("click", goFullScreen, { once:true });
+document.addEventListener("touchstart", goFullScreen, { once:true });
+
+/* ========= RADIO LOGIK ========= */
+const audio   = document.getElementById("audio");
+const display = document.getElementById("display");
+const btnMute = document.getElementById("btnMute");
+const btnWrap = document.getElementById("buttons");
+
+/* 10 kanaler (Pop FM + Radio ABC fjernet, Voice Urban skiftet ud) */
+const channels = [
+  { id:"p1",   label:"DR P1",          stream:"https://live-icy.dr.dk/A/A03H.mp3",                 led:"#00ccff" },
+  { id:"p3",   label:"DR P3",          stream:"https://live-icy.dr.dk/A/A05H.mp3",                 led:"#2e7bff" },
+  { id:"p4nj", label:"P4 Nordjylland", stream:"https://live-icy.dr.dk/A/A10H.mp3",                 led:"#19d2ff" },
+  { id:"p6",   label:"DR P6 Beat",     stream:"https://live-icy.dr.dk/A/A29H.mp3",                 led:"#00ffa8" },
+  { id:"p8",   label:"DR P8 Jazz",     stream:"https://live-icy.dr.dk/A/A22H.mp3",                 led:"#b6a1ff" },
+
+  { id:"r4",   label:"Radio4",         stream:"https://netradio.radio4.dk/radio4",                 led:"#ffd966" },
+  { id:"nova", label:"NOVA",           stream:"https://live-bauerdk.sharp-stream.com/nova128.mp3", led:"#ff7be5" },
+  { id:"r100", label:"Radio 100",      stream:"https://live-bauerdk.sharp-stream.com/radio100_dk_mp3", led:"#ffb84d" },
+  { id:"rock", label:"myROCK",         stream:"https://live-bauerdk.sharp-stream.com/myrock.mp3",  led:"#ffcc00" },
+
+  /* Urban/hiphop erstatning (stabil https stream) */
+  { id:"hiphop", label:"HIPHOP / RAP", stream:"https://streams.90s90s.de/hiphop/mp3-192",           led:"#ff4d4d" }
+];
+
+const btnById = new Map();
+
+function buildButtons(){
+  btnWrap.innerHTML = "";
+  channels.forEach(ch => {
+    const b = document.createElement("button");
+    b.className = "chan";
+    b.id = "btn_" + ch.id;
+    b.textContent = ch.label;
+    b.addEventListener("click", () => play(ch.id));
+    btnWrap.appendChild(b);
+    btnById.set(ch.id, b);
+  });
+}
+
+buildButtons();
+
+let poweredOff = false;
+
+function setDisplay(state, text, ledColor){
+  display.textContent = text;
+  display.className = "display " + state;
+  if(state === "on"){
+    display.style.setProperty("--led", ledColor || "#00ccff");
+  }else{
+    display.style.removeProperty("--led");
+  }
+}
+
+function setActiveButton(activeId){
+  channels.forEach(ch => {
+    const b = btnById.get(ch.id);
+    if(b) b.classList.toggle("active", ch.id === activeId);
+  });
+}
+
+function getChannel(id){
+  return channels.find(c => c.id === id);
+}
+
+async function play(id){
+  const ch = getChannel(id);
+  if(!ch) return;
+
+  poweredOff = false;
+  btnMute.textContent = "SLUK";
+  btnMute.className = "mute offstate";
+
+  setDisplay("off", "LOADER...");
+  setActiveButton(id);
+
+  audio.pause();
+  audio.src = ch.stream;
+  audio.load();
+
+  try{
+    await audio.play();
+    setDisplay("on", ch.label.toUpperCase(), ch.led);
+  }catch(e){
+    setDisplay("off", "TRYK IGEN");
+    setActiveButton("");
+  }
+}
+
+btnMute.onclick = () => {
+  if(poweredOff){
+    play("p1");
+    return;
+  }
+  audio.pause();
+  poweredOff = true;
+
+  btnMute.textContent = "TÆND";
+  btnMute.className = "mute onstate";
+
+  setActiveButton("");
+  setDisplay("poweroff", "SLUKKET");
+};
+
+/* =========================================================
+   VOLUME: “større spænd”
+========================================================= */
+const vol = document.getElementById("vol");
+const volText = document.getElementById("volText");
+
+function applyVolumeFromSlider(value0to100){
+  const v = value0to100 / 100;      // 0..1
+  const boost = 1.35;               // justér 1.2 - 1.6
+  const shaped = Math.pow(v, 0.55); // lavere exponent = mere “hurtig”
+  audio.volume = Math.min(1, shaped * boost);
+}
+
+vol.oninput = e => {
+  const val = Number(e.target.value);
+  applyVolumeFromSlider(val);
+  volText.textContent = val;
+};
+
+applyVolumeFromSlider(Number(vol.value));
+</script>
+
+</body>
+</html>
